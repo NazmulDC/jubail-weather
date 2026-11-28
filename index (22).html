@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>জুবাইল আবহাওয়া — Riyas NGL প্রকল্প</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4fa; --card:#ffffff; --ink:#14263a; --muted:#5b6f84; --line:#d9e3ee;
+  --brand:#0b5ea8; --warm:#e2791c; --cold:#2a6fd0; --wind:#0f9d8a; --ok:#1c8a5a; --bad:#c0392b;
+  --shadow:0 2px 10px rgba(16,40,70,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1722;--card:#15232f;--ink:#e6eef6;--muted:#9bb0c4;--line:#233646;--brand:#5db3f0;--warm:#f0a255;--cold:#6aa6f5;--wind:#3fd0bb;--bad:#ff8a7a;--shadow:none}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.55;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+.hero{background:linear-gradient(135deg,#0b3f73,#1b8fd6);color:#fff;padding:26px 14px 52px}
+.hero .in{max-width:980px;margin:0 auto}
+.hero h1{margin:0 0 4px;font-size:1.6rem;font-weight:700;line-height:1.3}
+.hero p{margin:0;opacity:.92}
+.chip{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:.88rem;margin-top:10px;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-top:16px}
+.card h2{margin:0 0 10px;font-size:1.15rem}
+.pull{margin-top:-34px}
+.src{font-size:.85rem;color:var(--muted);margin:0 0 10px}
+.src b{color:var(--ok)}
+.now{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big{font-size:3rem;font-weight:700;line-height:1}
+.bigsub{color:var(--muted)}
+.alert{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(42,111,208,.12);border:1px solid var(--line);font-weight:500}
+.alert.warn{background:rgba(192,57,43,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.stat .k{font-size:.82rem;color:var(--muted)}
+.stat .v{font-size:1.15rem;font-weight:700}
+.stat .s{font-size:.8rem;color:var(--muted)}
+.hi{color:var(--warm)} .lo{color:var(--cold)} .wd{color:var(--wind)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.day h3{margin:0 0 6px;font-size:1.05rem}
+.day div{font-size:.92rem}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-height:560px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:.92rem}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--bg);position:sticky;top:0;font-weight:600;z-index:1}
+tr.dayrow td{background:var(--bg);font-weight:700;color:var(--brand)}
+tr.nowrow td:first-child{border-left:4px solid var(--brand)}
+.note{font-size:.88rem;color:var(--muted)}
+.note li{margin-bottom:4px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
+.sechead{margin:26px 0 0;padding:10px 14px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:1.1rem}
+.sechead small{display:block;font-weight:400;opacity:.9;font-size:.85rem}
+.sechead.alt{background:var(--muted)}
+.hl{border:2px solid var(--brand)}
+.day.hl{background:var(--card);box-shadow:var(--shadow)}
+.day .tagd{display:inline-block;background:var(--brand);color:#fff;border-radius:6px;padding:0 8px;font-size:.8rem;margin-right:6px}
+.daybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.daybar input[type=date]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.datetitle{font-size:1.25rem;font-weight:700;margin:4px 0 2px}
+.hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}
+.hh{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg)}
+.hh .t{font-size:.85rem;color:var(--muted)}.hh .d{font-size:1.1rem;font-weight:700}.hh .l{font-size:.78rem;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.m{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.m h3{margin:0 0 6px;font-size:1.05rem}.m div{font-size:.92rem}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--bg)}
+tr.sel td{background:rgba(27,143,214,.14)}
+tr.today td:first-child{border-left:4px solid var(--brand)}
+.tag{font-size:.72rem;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--ok);color:#fff}
+@media (max-width:520px){.hero h1{font-size:1.3rem}.big{font-size:2.5rem}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="in">
+  <h1>জুবাইল আবহাওয়া — Riyas NGL প্রকল্প</h1>
+  <p>আজ-কাল-পরশুর বিস্তারিত + 28 নভেম্বর থেকে 28 ফেব্রুয়ারি পর্যন্ত সব তথ্য</p>
+  <span class="chip">28 নভেম্বর 2026 – 28 ফেব্রুয়ারি 2027</span>
+  <span class="chip">UTC+3 (সৌদি সময়)</span>
+</div></header>
+
+<main class="wrap">
+
+  <div class="sechead" style="margin-top:-34px">⭐ সামনের 72 ঘণ্টা — আজ, কাল, পরশু<small id="range"></small></div>
+
+  <section class="card hl">
+    <div class="src" id="src"></div>
+    <div class="now">
+      <div><div class="big" id="nowT"></div><div class="bigsub" id="nowL"></div></div>
+      <div id="nowD"></div>
+    </div>
+    <div class="alert" id="alert"></div>
+    <div class="grid" id="nowStats"></div>
+  </section>
+
+  <section class="card">
+    <h2>আজ, কাল, পরশু — সারসংক্ষেপ</h2>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="card">
+    <h2>72 ঘণ্টার তাপমাত্রা ও ঠান্ডা অনুভূতি</h2>
+    <div class="legend"><span><i style="background:var(--brand)"></i>তাপমাত্রা</span><span><i style="background:var(--cold);opacity:.7"></i>বাতাসসহ অনুভূত (feels like)</span></div>
+    <div id="chartT"></div>
+  </section>
+
+  <section class="card">
+    <h2>72 ঘণ্টার বাতাস (কিমি/ঘণ্টা)</h2>
+    <div class="legend"><span><i style="background:var(--wind)"></i>বাতাসের গতি</span><span><i style="background:var(--bad)"></i>30+ কিমি/ঘণ্টা = জোরে বাতাস</span></div>
+    <div id="chartW"></div>
+  </section>
+
+  <section class="card">
+    <h2>ঘণ্টা অনুযায়ী পুরো তালিকা</h2>
+    <div class="tw"><table>
+      <thead><tr><th>সময়</th><th>তাপমাত্রা</th><th>অনুভূত</th><th>বাতাস</th><th>দিক</th><th>ঝোড়ো দমকা</th><th>বৃষ্টি</th><th>অবস্থা</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <div class="sechead alt">📅 পুরো সময়: 28 নভেম্বর 2026 – 28 ফেব্রুয়ারি 2027<small>যেকোনো তারিখ বেছে নিন — সূর্যোদয়, সূর্যাস্ত, ঘণ্টা অনুযায়ী ডিগ্রি সব দেখা যাবে</small></div>
+
+  <section class="card">
+    <div class="daybar">
+      <button class="btn" id="prevD">‹ আগের দিন</button>
+      <input type="date" id="picker">
+      <button class="btn" id="nextD">পরের দিন ›</button>
+      <button class="btn" id="todayD">আজ</button>
+    </div>
+    <div class="datetitle" id="selTitle"></div>
+    <div class="src" id="selSrc"></div>
+    <div class="grid" id="selStats"></div>
+    <h2 style="margin-top:14px">ওই দিনের ঘণ্টা অনুযায়ী ডিগ্রি</h2>
+    <div id="selChart"></div>
+    <div class="hours" id="selHours"></div>
+  </section>
+
+  <section class="card">
+    <h2>মাস অনুযায়ী সারসংক্ষেপ</h2>
+    <div class="months" id="fullMonths"></div>
+  </section>
+
+  <section class="card">
+    <h2>পুরো সময়ের তালিকা</h2>
+    <div class="tabs" id="fullTabs"></div>
+    <div class="tw"><table style="min-width:640px">
+      <thead><tr><th>তারিখ</th><th>সূর্যোদয়</th><th>সূর্যাস্ত</th><th>দিনের দৈর্ঘ্য</th><th>সর্বনিম্ন</th><th>সর্বোচ্চ</th><th>বাতাস</th><th>বৃষ্টি</th></tr></thead>
+      <tbody id="fullBody"></tbody>
+    </table></div>
+    <p class="note">যেকোনো তারিখে ট্যাপ করলে ওপরে সেই দিনের পুরো তথ্য দেখাবে।</p>
+  </section>
+
+  <section class="card">
+    <h2>জেনে রাখুন</h2>
+    <ul class="note">
+      <li><b>অনুভূত তাপমাত্রা</b>: ঠান্ডা বাতাস গায়ে লাগলে আসল তাপমাত্রার চেয়ে বেশি ঠান্ডা মনে হয়। বাতাস যত জোরে, পার্থক্য তত বেশি।</li>
+      <li><b>বাতাসের দিক</b>: শীতে উত্তর-পশ্চিম (শামাল) বাতাস সবচেয়ে ঠান্ডা ও ধুলাময় হয়। দিকটা বলে বাতাস কোন দিক থেকে আসছে।</li>
+      <li>আগামী প্রায় 16 দিন লাইভ পূর্বাভাস (Open-Meteo) আসে, বাকি দিনগুলো জুবাইলের বহু বছরের গড় থেকে অনুমান (±3–4°C হতে পারে)। জানুয়ারি ও ফেব্রুয়ারির আবহাওয়া আসলেই প্রায় একই রকম।</li>
+      <li>তথ্য প্রতিবার সাইট খুললে লাইভ আপডেট হয়। ইন্টারনেট না থাকলে বা সংযোগ না পেলে জুবাইলের বহু বছরের গড় থেকে অনুমান দেখানো হয় এবং ওপরে সেটা লেখা থাকে।</li>
+      <li>সূর্যোদয়-সূর্যাস্ত জ্যোতির্বিজ্ঞানের হিসাবে বের করা (1–2 মিনিট এদিক-ওদিক হতে পারে)।</li>
+    </ul>
+  </section>
+
+  <footer>সংকলন: নাজমুল হক</footer>
+</main>
+
+<script>
+// ==CORE==
+const LAT = 26.793381, LON = 49.687365, TZ = 3; // Riyas NGL project location
+const DAY = 86400000, HOUR = 3600000;
+
+// মাসের মাঝামাঝি গড় (সর্বোচ্চ, সর্বনিম্ন °C, বৃষ্টির দিনের %, বাতাস km/h) — ইন্টারনেট না থাকলে ব্যবহার হয়
+const ANCH = [
+  [Date.UTC(2026,10,15), {hi:27,   lo:16,   rain:9,  wind:20}],
+  [Date.UTC(2026,11,15), {hi:22.5, lo:12.5, rain:13, wind:21}],
+  [Date.UTC(2027,0,15),  {hi:20.5, lo:11,   rain:15, wind:23}],
+  [Date.UTC(2027,1,15),  {hi:22,   lo:12.5, rain:13, wind:24}],
+  [Date.UTC(2027,2,15),  {hi:26,   lo:16,   rain:12, wind:25}],
+  [Date.UTC(2027,3,15),  {hi:31,   lo:20,   rain:6,  wind:25}]
+];
+function interp(t){
+  let i = 0;
+  while (i < ANCH.length - 2 && t > ANCH[i+1][0]) i++;
+  const a = ANCH[i], b = ANCH[i+1];
+  let f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+  const s = (1 - Math.cos(Math.PI * f)) / 2, o = {};
+  for (const k in a[1]) o[k] = a[1][k] + (b[1][k] - a[1][k]) * s;
+  return o;
+}
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+// সূর্যোদয়/সূর্যাস্ত (মিনিট, স্থানীয় সময়); t = ওই দিনের UTC মধ্যরাত (ms)
+function sunTimes(t){
+  const jd = t / DAY + 2440587.5 + 0.5, T = (jd - 2451545) / 36525;
+  const L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+  const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const C = Math.sin(rad(M)) * (1.914602 - T * (0.004817 + 0.000014 * T))
+          + Math.sin(rad(2*M)) * (0.019993 - 0.000101 * T) + Math.sin(rad(3*M)) * 0.000289;
+  const om = 125.04 - 1934.136 * T;
+  const lam = L0 + C - 0.00569 - 0.00478 * Math.sin(rad(om));
+  const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(rad(om));
+  const decl = Math.asin(Math.sin(rad(eps)) * Math.sin(rad(lam)));
+  const y = Math.tan(rad(eps / 2)) ** 2;
+  const eq = 4 * deg(y * Math.sin(2*rad(L0)) - 2*e*Math.sin(rad(M)) + 4*e*y*Math.sin(rad(M))*Math.cos(2*rad(L0))
+           - 0.5*y*y*Math.sin(4*rad(L0)) - 1.25*e*e*Math.sin(2*rad(M)));
+  const ha = Math.acos(Math.cos(rad(90.833)) / (Math.cos(rad(LAT)) * Math.cos(decl)) - Math.tan(rad(LAT)) * Math.tan(decl));
+  const noon = 720 - 4 * LON - eq;
+  return { sr: noon - 4 * deg(ha) + TZ * 60, ss: noon + 4 * deg(ha) + TZ * 60 };
+}
+
+// ঘণ্টাভিত্তিক তাপমাত্রা (অনুমান): সূর্যোদয়ে সবচেয়ে ঠান্ডা, ~2:30 PM-এ সবচেয়ে গরম
+function modelTemp(lo, hi, srMin, h){
+  const sr = srMin / 60, peak = 14.5;
+  if (h >= sr && h <= peak) return lo + (hi - lo) * (1 - Math.cos(Math.PI * (h - sr) / (peak - sr))) / 2;
+  const hh = h < sr ? h + 24 : h;
+  return hi - (hi - lo) * (1 - Math.cos(Math.PI * (hh - peak) / (sr + 24 - peak))) / 2;
+}
+// বাতাসসহ অনুভূত তাপমাত্রার সরল অনুমান (শুধু অফলাইন মডেলে)
+function feelsApprox(t, w){ return t - Math.min(5, Math.max(0, (w - 6)) * 0.18); }
+
+// এখনকার সৌদি সময়ের ঘণ্টা, "YYYY-MM-DDTHH:00"
+function nowLocalHour(){ return new Date(Date.now() + TZ * HOUR).toISOString().slice(0,13) + ':00'; }
+function localMs(s){ return Date.parse(s + ':00Z'); }   // স্থানীয় সময়কে "UTC ঘড়ি" ধরে ms
+
+// অফলাইন মডেল: 72 ঘণ্টার তালিকা
+function modelHours(startStr){
+  const out = [], t0 = localMs(startStr);
+  for (let i = 0; i < 72; i++){
+    const ms = t0 + i * HOUR, d = new Date(ms);
+    const dayMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    const a = interp(dayMs), st = sunTimes(dayMs), h = d.getUTCHours();
+    const diurnal = 1 + 0.25 * Math.sin(Math.PI * (h - 8) / 12);   // দিনে বাতাস একটু বেশি
+    const w = a.wind * diurnal;
+    const t = modelTemp(a.lo, a.hi, st.sr, h);
+    out.push({ time: d.toISOString().slice(0,13) + ':00', t, feels: feelsApprox(t, w), wind: w, gust: w * 1.5, dir: 315, rain: a.rain });
+  }
+  return out;
+}
+// ==/CORE==
+
+const $ = id => document.getElementById(id);
+const MON = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const WD = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const DIRS = ['উত্তর','উত্তর-পূর্ব','পূর্ব','দক্ষিণ-পূর্ব','দক্ষিণ','দক্ষিণ-পশ্চিম','পশ্চিম','উত্তর-পশ্চিম'];
+const ARROW = ['↓','↙','←','↖','↑','↗','→','↘'];   // বাতাস যেদিকে যাচ্ছে সেই তীর
+const r0 = x => Math.round(x);
+const dirName = d => DIRS[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+const dirArrow = d => ARROW[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+
+function period(h){
+  if (h < 4) return 'রাত'; if (h < 6) return 'ভোর'; if (h < 12) return 'সকাল';
+  if (h < 15) return 'দুপুর'; if (h < 18) return 'বিকাল'; if (h < 20) return 'সন্ধ্যা'; return 'রাত';
+}
+const fmtHour = h => period(h) + ' ' + (h % 12 || 12) + ' টা';
+function fmtMin(m){ m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = m % 60; return period(h) + ' ' + (h % 12 || 12) + ':' + String(mm).padStart(2,'0'); }
+function fmtDay(dateStr){ const d = new Date(dateStr + 'T00:00:00Z'); return WD[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+function hourOf(s){ return Number(s.slice(11,13)); }
+
+function coldLabel(f, w){
+  let s;
+  if (f < 10) s = 'কনকনে ঠান্ডা';
+  else if (f < 14) s = 'ঠান্ডা — জ্যাকেট লাগবে';
+  else if (f < 18) s = 'হালকা ঠান্ডা';
+  else if (f < 24) s = 'মনোরম';
+  else if (f < 29) s = 'সহনীয়';
+  else s = 'গরম';
+  if (w >= 30) s += ' • জোরে বাতাস';
+  return s;
+}
+function windLabel(w){ return w < 12 ? 'হালকা বাতাস' : w < 20 ? 'মৃদু বাতাস' : w < 30 ? 'বেশ বাতাস' : w < 40 ? 'জোরে বাতাস' : 'ঝোড়ো বাতাস'; }
+
+let H = [], live = null;
+
+function render(){
+  if (!H.length) return;
+  const n = H[0], last = H[H.length - 1];
+  $('range').textContent = fmtDay(n.time.slice(0,10)) + ' ' + fmtHour(hourOf(n.time)) + ' থেকে ' + fmtDay(last.time.slice(0,10)) + ' ' + fmtHour(hourOf(last.time)) + ' পর্যন্ত';
+  $('src').innerHTML = live === true ? '<b>লাইভ পূর্বাভাস</b> (Open-Meteo) — সাইট খুললেই নতুন তথ্য আসে'
+    : live === false ? 'লাইভ পূর্বাভাস পাওয়া যায়নি — <b style="color:var(--warm)">জুবাইলের গড় থেকে অনুমান</b> দেখানো হচ্ছে'
+    : 'লাইভ পূর্বাভাস আনা হচ্ছে… (আপাতত গড় থেকে অনুমান)';
+
+  // এখনকার অবস্থা
+  $('nowT').textContent = r0(n.t) + '°C';
+  $('nowL').textContent = 'অনুভূত ' + r0(n.feels) + '°C';
+  $('nowD').innerHTML = '<div><b>' + coldLabel(n.feels, n.wind) + '</b></div><div class="bigsub">' + dirName(n.dir) + ' দিক থেকে ' + windLabel(n.wind) + ', ' + r0(n.wind) + ' কিমি/ঘণ্টা</div>';
+  const minF = Math.min(...H.map(x => x.feels)), minHr = H.find(x => x.feels === minF);
+  const maxW = Math.max(...H.map(x => x.wind)), maxWh = H.find(x => x.wind === maxW);
+  const al = $('alert');
+  if (minF < 10) { al.className = 'alert warn'; al.textContent = '❄️ আগামী 72 ঘণ্টায় সবচেয়ে ঠান্ডা: অনুভূত ' + r0(minF) + '°C (' + fmtDay(minHr.time.slice(0,10)) + ', ' + fmtHour(hourOf(minHr.time)) + ')। মোটা জ্যাকেট নিন।'; }
+  else if (maxW >= 30) { al.className = 'alert warn'; al.textContent = '💨 ' + fmtDay(maxWh.time.slice(0,10)) + ', ' + fmtHour(hourOf(maxWh.time)) + ' নাগাদ বাতাস ' + r0(maxW) + ' কিমি/ঘণ্টা পর্যন্ত হতে পারে — ধুলা ও ঠান্ডা অনুভূতি বাড়বে।'; }
+  else { al.className = 'alert'; al.textContent = 'সবচেয়ে ঠান্ডা সময়: ' + fmtDay(minHr.time.slice(0,10)) + ', ' + fmtHour(hourOf(minHr.time)) + ' — অনুভূত ' + r0(minF) + '°C। সবচেয়ে বেশি বাতাস: ' + r0(maxW) + ' কিমি/ঘণ্টা (' + fmtHour(hourOf(maxWh.time)) + ')।'; }
+  $('nowStats').innerHTML = [
+    ['তাপমাত্রা', r0(n.t) + '°C', ''],
+    ['অনুভূত', '<span class="lo">' + r0(n.feels) + '°C</span>', 'বাতাসসহ'],
+    ['বাতাস', '<span class="wd">' + r0(n.wind) + ' কিমি/ঘণ্টা</span>', dirName(n.dir) + ' ' + dirArrow(n.dir)],
+    ['দমকা বাতাস', r0(n.gust) + ' কিমি/ঘণ্টা', 'সর্বোচ্চ ঝাপটা'],
+    ['বৃষ্টির সম্ভাবনা', r0(n.rain) + '%', '']
+  ].map(s => '<div class="stat"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div><div class="s">' + s[2] + '</div></div>').join('');
+
+  // দিনভিত্তিক সারসংক্ষেপ
+  const groups = {};
+  H.forEach(x => { const k = x.time.slice(0,10); (groups[k] = groups[k] || []).push(x); });
+  $('days').innerHTML = Object.keys(groups).map(k => {
+    const g = groups[k], ms = Date.parse(k + 'T00:00:00Z'), st = sunTimes(ms);
+    const mx = f => Math.max(...g.map(x => x[f])), mn = f => Math.min(...g.map(x => x[f]));
+    const wmx = g.find(x => x.wind === mx('wind'));
+    const idx = Object.keys(groups).indexOf(k), lab = ['আজ','কাল','পরশু'][idx];
+    return '<div class="day' + (lab ? ' hl' : '') + '"><h3>' + (lab ? '<span class="tagd">' + lab + '</span>' : '') + fmtDay(k) + '</h3>'
+      + '<div>সর্বোচ্চ: <b class="hi">' + r0(mx('t')) + '°C</b> &nbsp; সর্বনিম্ন: <b class="lo">' + r0(mn('t')) + '°C</b></div>'
+      + '<div>সবচেয়ে ঠান্ডা অনুভূতি: <b class="lo">' + r0(mn('feels')) + '°C</b></div>'
+      + '<div>বাতাস: <b class="wd">' + r0(mx('wind')) + ' কিমি/ঘণ্টা</b> পর্যন্ত (' + fmtHour(hourOf(wmx.time)) + ')</div>'
+      + '<div>বৃষ্টির সম্ভাবনা: ' + r0(mx('rain')) + '% পর্যন্ত</div>'
+      + '<div>সূর্যোদয়: ' + fmtMin(st.sr) + ' • সূর্যাস্ত: ' + fmtMin(st.ss) + '</div>'
+      + (g.length < 24 ? '<div class="note">(দিনের ' + g.length + ' ঘণ্টা ধরা হয়েছে)</div>' : '') + '</div>';
+  }).join('');
+
+  drawTemp(); drawWind(); drawTable();
+}
+
+const CW = 760;
+function axisX(pl, pr, ht, pb){
+  let g = '';
+  const x = i => pl + (CW - pl - pr) * i / 71;
+  H.forEach((p, i) => {
+    const h = hourOf(p.time);
+    if (h === 0) g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="10" y2="' + (ht - pb) + '" stroke="var(--line)" stroke-dasharray="4 4"/>'
+      + '<text x="' + (x(i) + 4) + '" y="22" font-size="11" fill="var(--brand)" font-weight="600">' + fmtDay(p.time.slice(0,10)).split(',')[1].trim() + '</text>';
+    if (h % 6 === 0) g += '<text x="' + x(i) + '" y="' + (ht - 8) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + fmtHour(h) + '</text>';
+  });
+  return { g, x };
+}
+function drawTemp(){
+  const ht = 250, pl = 36, pr = 10, pt = 30, pb = 30;
+  const vals = H.flatMap(p => [p.t, p.feels]);
+  const mn = Math.floor(Math.min(...vals) - 1), mx = Math.ceil(Math.max(...vals) + 1);
+  const ax = axisX(pl, pr, ht, pb), y = v => pt + (ht - pt - pb) * (1 - (v - mn) / (mx - mn));
+  let g = '';
+  const step = (mx - mn) > 14 ? 4 : 2;
+  for (let v = Math.ceil(mn / step) * step; v <= mx; v += step)
+    g += '<line x1="' + pl + '" x2="' + (CW - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (pl - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + v + '°</text>';
+  const line = (f, c, w, dash) => '<polyline points="' + H.map((p, i) => ax.x(i) + ',' + y(p[f])).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" ' + (dash ? 'stroke-dasharray="5 4"' : '') + ' stroke-linejoin="round" opacity="' + (dash ? .75 : 1) + '"/>';
+  $('chartT').innerHTML = '<svg viewBox="0 0 ' + CW + ' ' + ht + '" role="img" aria-label="72 ঘণ্টার তাপমাত্রার রেখাচিত্র">' + g + ax.g + line('feels', 'var(--cold)', 2.4, true) + line('t', 'var(--brand)', 2.8, false) + '</svg>';
+}
+function drawWind(){
+  const ht = 220, pl = 36, pr = 10, pt = 30, pb = 30;
+  const mx = Math.max(40, Math.ceil(Math.max(...H.map(p => p.gust)) / 10) * 10);
+  const ax = axisX(pl, pr, ht, pb), y = v => pt + (ht - pt - pb) * (1 - v / mx);
+  let g = '';
+  for (let v = 0; v <= mx; v += 10)
+    g += '<line x1="' + pl + '" x2="' + (CW - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (pl - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + v + '</text>';
+  const bw = (CW - pl - pr) / 71 * 0.7;
+  const bars = H.map((p, i) => '<rect x="' + (ax.x(i) - bw / 2) + '" y="' + y(p.wind) + '" width="' + bw + '" height="' + (y(0) - y(p.wind)) + '" rx="1.5" fill="' + (p.wind >= 30 ? 'var(--bad)' : 'var(--wind)') + '" opacity=".85"/>').join('');
+  $('chartW').innerHTML = '<svg viewBox="0 0 ' + CW + ' ' + ht + '" role="img" aria-label="72 ঘণ্টার বাতাসের রেখাচিত্র">' + g + bars + ax.g + '</svg>';
+}
+function drawTable(){
+  let html = '', cur = '';
+  H.forEach((p, i) => {
+    const k = p.time.slice(0,10);
+    if (k !== cur) { cur = k; html += '<tr class="dayrow"><td colspan="8">' + fmtDay(k) + '</td></tr>'; }
+    html += '<tr' + (i === 0 ? ' class="nowrow"' : '') + '><td>' + fmtHour(hourOf(p.time)) + '</td>'
+      + '<td><b>' + r0(p.t) + '°C</b></td><td class="lo">' + r0(p.feels) + '°C</td>'
+      + '<td class="wd">' + r0(p.wind) + ' কিমি/ঘ</td><td>' + dirArrow(p.dir) + ' ' + dirName(p.dir) + '</td>'
+      + '<td>' + r0(p.gust) + '</td><td>' + r0(p.rain) + '%</td><td>' + coldLabel(p.feels, p.wind) + '</td></tr>';
+  });
+  $('tbody').innerHTML = html;
+}
+
+
+// ===== পুরো সময় (28 Nov – 28 Feb) =====
+const T0 = Date.UTC(2026,10,28), T1 = Date.UTC(2027,1,28);
+const HUMM = {11:55, 12:54, 1:52, 2:53, 3:50};
+const FD = [], FBY = {};
+for (let t = T0; t <= T1; t += DAY) {
+  const a = interp(t), st = sunTimes(t), key = new Date(t).toISOString().slice(0,10);
+  const d = { t, key, sr: st.sr, ss: st.ss, len: st.ss - st.sr, hi: a.hi, lo: a.lo, rain: a.rain, wind: a.wind, hum: HUMM[new Date(t).getUTCMonth() + 1], live: false, hourly: null, feelsH: null };
+  FD.push(d); FBY[key] = d;
+}
+function applyLive(h){
+  const g = {};
+  h.time.forEach((tm, i) => { (g[tm.slice(0,10)] = g[tm.slice(0,10)] || []).push(i); });
+  for (const k in g) {
+    const d = FBY[k], ix = g[k]; if (!d || ix.length !== 24) continue;
+    const T = ix.map(i => h.temperature_2m[i]), F = ix.map(i => h.apparent_temperature[i]), W = ix.map(i => h.wind_speed_10m[i]);
+    if (T.concat(F, W).some(x => typeof x !== 'number')) continue;
+    d.hi = Math.max(...T); d.lo = Math.min(...T); d.wind = Math.max(...W);
+    d.rain = Math.max(...ix.map(i => h.precipitation_probability[i] || 0));
+    const hm = ix.map(i => h.relative_humidity_2m && h.relative_humidity_2m[i]).filter(x => typeof x === 'number');
+    if (hm.length) d.hum = hm.reduce((a, b) => a + b, 0) / hm.length;
+    d.hourly = T; d.feelsH = F; d.live = true;
+  }
+}
+function dayHourly(d){
+  if (d.hourly) return d.hourly;
+  return Array.from({length:24}, (_, h) => modelTemp(d.lo, d.hi, d.sr, h));
+}
+const fmtLen = m => { m = Math.round(m); return Math.floor(m/60) + ' ঘণ্টা ' + (m % 60) + ' মিনিট'; };
+let selKey = null, tabMonth = 12, fullInit = false;
+function initFull(){
+  if (fullInit) return; fullInit = true;
+  const tk = nowLocalHour().slice(0,10);
+  selKey = FBY[tk] ? tk : (tk < FD[0].key ? FD[0].key : FD[FD.length-1].key);
+  tabMonth = Number(selKey.slice(5,7));
+  $('picker').min = FD[0].key; $('picker').max = FD[FD.length-1].key;
+  const go = k => { if (FBY[k]) { selKey = k; tabMonth = Number(k.slice(5,7)); renderFull(); } };
+  const shift = n => go(new Date(Date.parse(selKey + 'T00:00:00Z') + n * DAY).toISOString().slice(0,10));
+  $('prevD').onclick = () => shift(-1); $('nextD').onclick = () => shift(1);
+  $('todayD').onclick = () => go(FBY[tk] ? tk : FD[0].key);
+  $('picker').onchange = e => go(e.target.value);
+  renderFull();
+}
+function renderFull(){
+  if (!fullInit) return;
+  const tk = nowLocalHour().slice(0,10), d = FBY[selKey];
+  $('picker').value = d.key;
+  $('selTitle').textContent = fmtDay(d.key) + ' ' + d.key.slice(0,4) + (d.key === tk ? ' (আজ)' : '');
+  $('selSrc').innerHTML = d.live ? '<b style="color:var(--ok)">লাইভ পূর্বাভাস</b> অনুযায়ী (Open-Meteo)' : 'তাপমাত্রা: জুবাইলের বহু বছরের <b>গড় থেকে অনুমান</b>' + (live === false ? ' (লাইভ পূর্বাভাস এখন পাওয়া যায়নি)' : '');
+  $('selStats').innerHTML = [
+    ['সূর্যোদয়', fmtMin(d.sr), ''], ['সূর্যাস্ত', fmtMin(d.ss), ''],
+    ['দিনের দৈর্ঘ্য', fmtLen(d.len), 'রাত: ' + fmtLen(1440 - d.len)],
+    ['সর্বনিম্ন', '<span class="lo">' + r0(d.lo) + '°C</span>', 'ভোরের দিকে'],
+    ['সর্বোচ্চ', '<span class="hi">' + r0(d.hi) + '°C</span>', 'দুপুর 2–3টা নাগাদ'],
+    ['বৃষ্টির সম্ভাবনা', r0(d.rain) + '%', ''],
+    ['বাতাস', '<span class="wd">' + r0(d.wind) + ' কিমি/ঘণ্টা</span>', windLabel(d.wind)],
+    ['আর্দ্রতা', r0(d.hum) + '%', 'গড়']
+  ].map(x => '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>').join('');
+
+  const T = dayHourly(d), Wd = d.wind;
+  const Wd2 = 640, ht = 210, pl = 34, pr = 12, pt = 16, pb = 30;
+  const mn = Math.floor(Math.min(...T) - 1), mx = Math.ceil(Math.max(...T) + 1);
+  const x = i => pl + (Wd2 - pl - pr) * i / 23, y = v => pt + (ht - pt - pb) * (1 - (v - mn) / (mx - mn));
+  let g = ''; const step = (mx - mn) > 12 ? 4 : 2;
+  for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) g += '<line x1="' + pl + '" x2="' + (Wd2 - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (pl - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + v + '°</text>';
+  for (let i = 0; i < 24; i += 3) g += '<text x="' + x(i) + '" y="' + (ht - 9) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">' + fmtHour(i) + '</text>';
+  const sx = x(d.sr / 60), ex = x(d.ss / 60);
+  $('selChart').innerHTML = '<svg viewBox="0 0 ' + Wd2 + ' ' + ht + '"><rect x="' + Math.max(pl, sx) + '" y="' + pt + '" width="' + Math.max(0, Math.min(Wd2 - pr, ex) - Math.max(pl, sx)) + '" height="' + (ht - pt - pb) + '" fill="var(--warm)" opacity=".08"/>' + g
+    + '<polyline points="' + T.map((v, i) => x(i) + ',' + y(v)).join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linejoin="round"/>'
+    + T.map((v, i) => '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="2.6" fill="var(--brand)"/>').join('') + '</svg>';
+  $('selHours').innerHTML = T.map((v, i) => {
+    const f = d.feelsH ? d.feelsH[i] : feelsApprox(v, Wd * 0.8);
+    return '<div class="hh"><div class="t">' + fmtHour(i) + '</div><div class="d">' + r0(v) + '°C</div><div class="l">' + coldLabel(f, 0) + '</div></div>';
+  }).join('');
+
+  // মাস অনুযায়ী
+  const groups = {}; FD.forEach(q => { const m = Number(q.key.slice(5,7)); (groups[m] = groups[m] || []).push(q); });
+  const order = [11, 12, 1, 2];
+  $('fullMonths').innerHTML = order.map(m => {
+    const gg = groups[m], avg = f => gg.reduce((a, q) => a + q[f], 0) / gg.length, rd = avg('rain') / 100 * gg.length;
+    return '<div class="m"><h3>' + MON[m-1] + '</h3>'
+      + '<div>গড় সর্বোচ্চ: <b class="hi">' + r0(avg('hi')) + '°C</b></div><div>গড় সর্বনিম্ন: <b class="lo">' + r0(avg('lo')) + '°C</b></div>'
+      + '<div>সূর্যোদয়: ' + fmtMin(gg[0].sr) + ' → ' + fmtMin(gg[gg.length-1].sr) + '</div>'
+      + '<div>সূর্যাস্ত: ' + fmtMin(gg[0].ss) + ' → ' + fmtMin(gg[gg.length-1].ss) + '</div>'
+      + '<div>দিনের দৈর্ঘ্য: ' + fmtLen(gg[0].len) + ' → ' + fmtLen(gg[gg.length-1].len) + '</div>'
+      + '<div>গড় বাতাস: ' + r0(avg('wind')) + ' কিমি/ঘণ্টা</div>'
+      + '<div>বৃষ্টির সম্ভাব্য দিন: প্রায় ' + Math.max(1, r0(rd)) + 'টি</div></div>';
+  }).join('');
+  $('fullTabs').innerHTML = order.map(m => '<button class="btn' + (m === tabMonth ? ' on' : '') + '" data-m="' + m + '">' + MON[m-1] + '</button>').join('');
+  $('fullTabs').querySelectorAll('button').forEach(b => b.onclick = () => { tabMonth = Number(b.dataset.m); renderFull(); });
+  $('fullBody').innerHTML = FD.filter(q => Number(q.key.slice(5,7)) === tabMonth).map(q =>
+    '<tr class="row' + (q.key === tk ? ' today' : '') + (q.key === selKey ? ' sel' : '') + '" data-k="' + q.key + '">'
+    + '<td>' + Number(q.key.slice(8)) + ' ' + WD[new Date(q.t).getUTCDay()].slice(0,3) + (q.live ? '<span class="tag">লাইভ</span>' : '') + '</td>'
+    + '<td>' + fmtMin(q.sr) + '</td><td>' + fmtMin(q.ss) + '</td><td>' + fmtLen(q.len) + '</td>'
+    + '<td class="lo">' + r0(q.lo) + '°C</td><td class="hi">' + r0(q.hi) + '°C</td><td class="wd">' + r0(q.wind) + '</td><td>' + r0(q.rain) + '%</td></tr>').join('');
+  $('fullBody').querySelectorAll('tr.row').forEach(r => r.onclick = () => { selKey = r.dataset.k; renderFull(); $('selTitle').scrollIntoView({behavior:'smooth', block:'start'}); });
+}
+
+// শুরু: প্রথমে অফলাইন অনুমান, তারপর লাইভ
+function start(){
+  H = modelHours(nowLocalHour());
+  render(); initFull();
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON
+    + '&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,relative_humidity_2m'
+    + '&wind_speed_unit=kmh&timezone=Asia%2FRiyadh&forecast_days=16';
+  fetch(url).then(r => r.json()).then(j => {
+    const h = j.hourly, now = nowLocalHour(), s = h.time.indexOf(now);
+    if (s < 0 || s + 72 > h.time.length) throw new Error('range');
+    const out = [];
+    for (let i = s; i < s + 72; i++) {
+      const v = [h.temperature_2m[i], h.apparent_temperature[i], h.wind_speed_10m[i], h.wind_gusts_10m[i], h.wind_direction_10m[i]];
+      if (v.some(x => typeof x !== 'number')) throw new Error('data');
+      out.push({ time: h.time[i], t: v[0], feels: v[1], wind: v[2], gust: v[3], dir: v[4], rain: h.precipitation_probability[i] || 0 });
+    }
+    H = out; live = true; render(); applyLive(h); renderFull();
+  }).catch(() => { live = false; render(); renderFull(); });
+}
+start();
+</script>
+</body>
+</html>
